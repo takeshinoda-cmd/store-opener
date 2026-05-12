@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>スマレジストア 商品ページ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, 'Hiragino Sans', 'Meiryo', sans-serif;
+      background: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      padding: 36px 40px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+    }
+    .logo { font-size: 32px; margin-bottom: 12px; }
+    h1 { font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 8px; }
+    .sub { font-size: 13px; color: #64748b; margin-bottom: 28px; line-height: 1.6; }
+    .count { font-weight: 700; color: #0070AF; }
+    .btn {
+      display: inline-block;
+      padding: 14px 32px;
+      background: #0070AF;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+    .btn:hover { background: #005a8e; }
+    .btn:disabled { background: #86efac; color: #fff; cursor: default; }
+    .note { font-size: 11px; color: #94a3b8; margin-top: 8px; }
+    .url-list {
+      margin-top: 24px;
+      text-align: left;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 16px;
+    }
+    .url-list p { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+    .url-list a {
+      display: block;
+      font-size: 12px;
+      color: #0066CC;
+      margin-bottom: 4px;
+      word-break: break-all;
+      text-decoration: none;
+    }
+    .url-list a:hover { text-decoration: underline; }
+    .empty { color: #94a3b8; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">🛒</div>
+    <h1>スマレジストア 商品ページ</h1>
+    <div class="sub" id="desc">読み込み中...</div>
+    <button class="btn" id="openBtn" onclick="openAll()">全ページを開く</button>
+    <div class="note" id="note"></div>
+    <div class="url-list" id="urlList"></div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const raw = params.get("urls") || "";
+    const urls = [...new Set(raw.split(",").map(decodeURIComponent).filter(Boolean))];
+
+    const desc = document.getElementById("desc");
+    const btn  = document.getElementById("openBtn");
+    const note = document.getElementById("note");
+    const list = document.getElementById("urlList");
+
+    if (urls.length === 0) {
+      desc.textContent = "開くURLが指定されていません。";
+      btn.disabled = true;
+      btn.textContent = "URLなし";
+    } else {
+      desc.innerHTML = `見積書の商品ページを <span class="count">${urls.length}件</span> まとめて開きます。`;
+      note.textContent = "※ポップアップブロックの許可が必要な場合があります。";
+
+      // URLリスト表示
+      list.innerHTML = `<p>対象ページ一覧</p>` +
+        urls.map(u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`).join("");
+    }
+
+    function openAll() {
+      if (urls.length === 0) return;
+      urls.forEach(url => window.open(url, "_blank", "noopener"));
+      btn.disabled = true;
+      btn.textContent = "✅ 開きました";
+      desc.innerHTML = `<span style="color:#15803d;font-weight:700">${urls.length}件のページを開きました。</span>`;
+    }
+  </script>
+</body>
+</html>
